@@ -25,7 +25,12 @@ export function readLiveEnv(
   env: Record<string, string | undefined> = processEnv(),
 ): LiveEnv {
   return {
-    cursorApiKey: env.CURSOR_API_KEY?.trim() || undefined,
+    // bind-app-secrets refuses CURSOR_* names; CLOUD_AGENTS_API_KEY is the published secret.
+    // CURSOR_API_KEY remains as a local/dev alias if the host ever injects it.
+    cursorApiKey:
+      env.CLOUD_AGENTS_API_KEY?.trim() ||
+      env.CURSOR_API_KEY?.trim() ||
+      undefined,
     cursorApiBase: (env.CURSOR_API_BASE?.trim() || 'https://api.cursor.com').replace(/\/$/, ''),
     grokBotApiKey: env.GROK_BOT_API_KEY?.trim() || undefined,
     grokBotBaseUrl: env.GROK_BOT_BASE_URL?.trim()?.replace(/\/$/, '') || undefined,
@@ -34,7 +39,7 @@ export function readLiveEnv(
   }
 }
 
-export const SECRET_NAMES = ['CURSOR_API_KEY', 'GROK_BOT_API_KEY'] as const
+export const SECRET_NAMES = ['CLOUD_AGENTS_API_KEY', 'GROK_BOT_API_KEY'] as const
 
 export const CONFIG_ENV_NAMES = [
   'CURSOR_API_BASE',
